@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: registro-campo-server
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      # El esquema lo administra Flyway (src/main/resources/db/migration).
+      ddl-auto: none
+
+server:
+  port: 8081
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    # Sesión larga: el promotor trabaja todo el día en campo, a veces sin señal.
+    expiration-seconds: 43200
+  seed:
+    password: ${APP_SEED_PASSWORD}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:registro;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+app:
+  jwt:
+    secret: ZGV2LXNlY3JldC1yZWdpc3Ryby1jYW1wby0yMDI2LXNvbG8tZGVzYXJyb2xsbyE=
+  seed:
+    password: Promotor123!
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/registro_campo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USER:registro_app}
+    password: ${DB_PASSWORD}

@@ -1,0 +1,30 @@
+# MySQL 8 + API de sincronización. Uso: cp .env.example .env && docker compose up --build
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: registro_campo
+      MYSQL_USER: registro_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD en .env}
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  server:
+    build: ./server
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://mysql:3306/registro_campo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: registro_app
+      DB_PASSWORD: ${DB_PASSWORD}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?Defina APP_JWT_SECRET en .env}
+      APP_SEED_PASSWORD: ${APP_SEED_PASSWORD:?Defina APP_SEED_PASSWORD en .env}
+    ports:
+      - "8081:8081"
