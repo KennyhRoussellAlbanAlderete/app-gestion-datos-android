@@ -1,0 +1,21 @@
+# Secretos
+.env
+local.properties
+*.jks
+*.keystore
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+.kotlin/
+
+# Java / Maven
+server/target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
